@@ -23,6 +23,8 @@ export interface Results {
   patchLine: number;
   avgStayStandard: number;   // expected days in hospital, no patch
   avgStayPatch: number;      // expected days in hospital, with patch
+  noLeak: { day: number; cost: number };   // discharge day and cost, patient without a leak
+  leak: { day: number; cost: number };     // discharge day and cost, patient with a leak
 }
 
 const usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
@@ -89,7 +91,7 @@ const patch: Segment[] = [
 
   const wholeDays = Array.from(
     { length: SETTINGS.maxDay - SETTINGS.minDay + 1 }, (_, i) => SETTINGS.minDay + i);
-  const days = [...new Set([...wholeDays, C.daysNoLeak])].sort((a, b) => a - b);
+  const days = [...new Set([...wholeDays, C.daysNoLeak, C.daysLeak])].sort((a, b) => a - b);
   const curve = days.map(day => ({ day, value: standardCost(day) }));
 
   return {
@@ -98,5 +100,7 @@ const patch: Segment[] = [
     avgStayStandard, avgStayPatch,
     standard, patch, curve,
     patchLine: C.baseSurgeryCost + q * P,
+    noLeak: { day: C.daysNoLeak, cost: standardCost(C.daysNoLeak) },
+    leak: { day: C.daysLeak, cost: standardCost(C.daysLeak) },
   };
 }

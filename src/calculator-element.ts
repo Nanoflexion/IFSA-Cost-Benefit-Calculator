@@ -1,5 +1,5 @@
 import { LitElement, html, css, unsafeCSS, nothing } from 'lit';
-import { customElement, state } from 'lit/decorators.js';
+import { customElement, state, query } from 'lit/decorators.js';
 import { COPY, FONT_STACK, INPUTS, SETTINGS, fill, type InputDef } from './config';
 import { calculate, defaultValues, money, type Values, type Segment } from './formulas';
 import './stacked-bar-chart';
@@ -10,7 +10,20 @@ export class NanoflexionCalculator extends LitElement {
   @state() private draft: Values = defaultValues();    // what the sliders show
   @state() private applied: Values = defaultValues();  // what the charts show
   @state() private openHelp: string | null = null;   // which tooltip is open (for tap/click)
-  @state() private showBase = SETTINGS.showBaseCost;
+  @state() private slide = 0;                       // which chart shows on mobile
+  
+  @query('.charts') private chartsEl!: HTMLElement;
+
+  private onChartsScroll = (e: Event) => {
+    const el = e.currentTarget as HTMLElement;
+    const i = Math.round(el.scrollLeft / (el.clientWidth || 1));
+    if (i !== this.slide) this.slide = i;
+  };
+
+  private goTo(i: number) {
+    const next = Math.max(0, Math.min(1, i));
+    this.chartsEl.scrollTo({ left: next * this.chartsEl.clientWidth, behavior: 'smooth' });
+  }
 
   private reference = calculate(defaultValues());   // default-input results, for the fixed axis
 
@@ -85,24 +98,17 @@ export class NanoflexionCalculator extends LitElement {
   override render() {
     const r = calculate(this.applied);
     const sum = (segs: Segment[]) => segs.reduce((s, d) => s + d.value, 0);
-    const view = (segs: Segment[]) =>
-      this.showBase ? segs : segs.filter(s => s.key !== 'base');
+    const diff = (segs: Segment[]) => segs.filter(s => s.key !== 'base');   // drop surgery cost
 
-    const std = view(r.standard);
-    const pat = view(r.patch);
+    const std = diff(r.standard);
+    const pat = diff(r.patch);
 
-    // Fixed axis: based on the default inputs, grows only if a bar would not fit
-    const refMax = Math.max(sum(view(this.reference.standard)), sum(view(this.reference.patch)));
-    const headroom = this.showBase
-      ? SETTINGS.barAxisHeadroom.withSurgery
-      : SETTINGS.barAxisHeadroom.difference;
-    const barAxisMax = Math.max(refMax * headroom, Math.max(sum(std), sum(pat)) * 1.1);
+    // Fixed axis based on default inputs; grows only if a bar would not fit
+    const refMax = Math.max(sum(diff(this.reference.standard)), sum(diff(this.reference.patch)));
+    const barAxisMax = Math.max(
+      refMax * SETTINGS.barAxisHeadroom.difference,
+      Math.max(sum(std), sum(pat)) * 1.1);
 
-    const legend = [...std, ...pat]
-      .filter((s, i, all) => all.findIndex(t => t.label === s.label) === i);
-    const total = (segs: { value: number }[]) => segs.reduce((s, d) => s + d.value, 0);
-    const savings = total(r.standard) - total(r.patch);
-    const perPatientSaving = Math.ceil(savings);
     return html`
       <section class="calc">
         <h1>${fill(COPY.title)}</h1>
@@ -119,58 +125,68 @@ export class NanoflexionCalculator extends LitElement {
               <div class="result-value">${money(r.netSavings)}</div>
             </div>
 
-            <div class="charts">
-              <div class="card">
-                <h3 class="chart-title">${COPY.barTitle} $${perPatientSaving}</h3>
-                <p class="chart-desc">
-                  ${COPY.barDescription}
-                </p>
-                <div class="toggle-wrap">
-                  <div class="toggle" role="group" aria-label="Bar chart view">
-                    <button type="button" aria-pressed=${String(this.showBase)}
-                      @click=${() => (this.showBase = true)}>${COPY.viewTotal}</button>
-                    <button type="button" aria-pressed=${String(!this.showBase)}
-                      @click=${() => (this.showBase = false)}>${COPY.viewDifference}</button>
+            <div class="charts-wrap">
+  <button type="button" class="nav-btn prev" aria-label="Previous chart"
+    ?disabled=${this.slide === 0}
+    @click=${() => this.goTo(this.slide - 1)}>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"
+         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M15 5l-7 7 7 7" /></svg>
+  </button>
+
+                <div class="charts" @scroll=${this.onChartsScroll}>
+                  <div class="card">
+                    <h3 class="chart-title">${COPY.barTitle} ${money(r.monthlySavings)}</h3>
+                    <p class="chart-desc">${COPY.barDescription}</p>
+                    <stacked-bar-chart
+                      label="Stacked bar chart comparing expected monthly leak cost without the patch to the cost with the patch"
+                      .yLabel=${COPY.yAxisBarExtra}
+                      .yMax=${barAxisMax}
+                      .showTicks=${SETTINGS.showYTicks}
+                      .groups=${[
+                        { label: COPY.barStandard, segments: std },
+                        { label: COPY.barPatch, segments: pat },
+                      ]}></stacked-bar-chart>
+                  </div>
+
+                  <div class="card">
+                    <h3 class="chart-title">${COPY.lineTitle}</h3>
+                    <p class="chart-desc">${COPY.lineDescription}</p>
+                    <cost-line-chart
+                      label="Line chart: standard patient cost rises with days in hospital, patch cost stays flat"
+                      .curve=${r.curve}
+                      .flatLine=${r.patchLine}
+                      .standardLabel=${COPY.lineStandard}
+                      .flatLabel=${COPY.linePatch}
+                      .xLabel=${COPY.xAxisDays}
+                      .yLabel=${COPY.yAxisLine}
+                      .showTicks=${SETTINGS.showYTicks}
+                      .noLeak=${r.noLeak}
+                      .leak=${r.leak}
+                      .dischargeLabels=${{
+                        noLeak: COPY.dischargeNoLeak, leak: COPY.dischargeLeak,
+                        noLeakShort: COPY.calloutNoLeak, leakShort: COPY.calloutLeak,
+                      }}
+                    </cost-line-chart>
                   </div>
                 </div>
 
-                <stacked-bar-chart
-                  label="Stacked bar chart comparing projected monthly cost with and without the patch"
-                  .yLabel=${this.showBase ? COPY.yAxisBar : COPY.yAxisBarExtra}
-                  .yMax=${barAxisMax}
-                  .showTicks=${SETTINGS.showYTicks}
-                  .groups=${[
-                    { label: COPY.barStandard, segments: std },
-                    { label: COPY.barPatch, segments: pat },
-                  ]}></stacked-bar-chart>
-
-                <ul class="legend">
-                  ${legend.map(s => html`
-                    <li><span class="swatch" style="background:${s.color}"></span>${s.label}</li>`)}
-                </ul>
+                <button type="button" class="nav-btn next" aria-label="Next chart"
+                  ?disabled=${this.slide === 1}
+                  @click=${() => this.goTo(this.slide + 1)}>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"
+                      stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M9 5l7 7-7 7" /></svg>
+                </button>
               </div>
 
-              <div class="card">
-                <h3 class="chart-title">${COPY.lineTitle}</h3>
-                <p class="chart-desc">${COPY.lineDescription}</p>
-                <p class="stay-summary" aria-live="polite">
-                  Expected hospital stay:
-                  <strong>${r.avgStayStandard.toFixed(1)} days</strong> without the patch vs.
-                  <strong>${r.avgStayPatch.toFixed(1)} days</strong> with it
-                  (${(r.avgStayStandard - r.avgStayPatch).toFixed(1)} days shorter on average).
-                </p>
-                <cost-line-chart
-                  label="Line chart: standard patient cost rises with days in hospital, patch cost stays flat"
-                  .curve=${r.curve}
-                  .flatLine=${r.patchLine}
-                  .standardLabel=${COPY.lineStandard}
-                  .flatLabel=${COPY.linePatch}
-                  .xLabel=${COPY.xAxisDays}
-                  .yLabel=${COPY.yAxisLine}
-                  .showTicks=${SETTINGS.showYTicks}></cost-line-chart>
-                  <div></div>
+              <div class="carousel-nav">
+                <span class="dots" aria-hidden="true">
+                  <span class="dot ${this.slide === 0 ? 'on' : ''}"></span>
+                  <span class="dot ${this.slide === 1 ? 'on' : ''}"></span>
+                </span>
+                <span class="sr-only" aria-live="polite">Chart ${this.slide + 1} of 2</span>
               </div>
-            </div>
 
             <p class="disclaimer">${COPY.disclaimer}</p>
           </div>
@@ -208,8 +224,8 @@ export class NanoflexionCalculator extends LitElement {
     }
     .charts > .card {
       display: grid;
-      grid-row: span 5;
-      grid-template-rows: subgrid;   /* title, description, extra row, chart, footer */
+      grid-row: span 3;
+      grid-template-rows: subgrid;   /* title, description, chart */
     }
     .panel { background: var(--panel); padding: 35px; display: flex; flex-direction: column; gap: 20px; color: #ffffff; font-style: bold; }
     .right { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
@@ -228,12 +244,13 @@ export class NanoflexionCalculator extends LitElement {
     .box input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 
     .chart-title {
-      margin: 0 0 8px;
+      margin: 0 0 15px;
       font-size: 1rem;
       font-weight: 700;
       letter-spacing: 0.08em;
       text-transform: uppercase;
       color: #0f4a59;
+      text-align: center;
     }
 
     input[type='range'] { -webkit-appearance: none; appearance: none; width: 100%; height: 20px; background: transparent; margin: 0; }
@@ -246,17 +263,6 @@ export class NanoflexionCalculator extends LitElement {
 
     button { align-self: flex-start; padding: 10px 36px; background: var(--accent); border: 1px solid #333;
              border-radius: 6px; font: inherit; cursor: pointer; }
-
-  @container (max-width: 1000px) {
-    .charts { grid-template-columns: minmax(0, 1fr); row-gap: clamp(12px, 2cqi, 20px); }
-    .charts > .card { display: block; grid-row: auto; }
-  }
-
-  @container (max-width: 720px) {
-    .grid { grid-template-columns: minmax(0, 1fr); }
-    .panel { position: static; padding: 16px; gap: 18px; }
-    .card { padding: 12px; }
-  }
 
   .label-group { display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1; }
   .help { position: relative; display: inline-flex; }
@@ -285,25 +291,52 @@ export class NanoflexionCalculator extends LitElement {
 
   .chart-summary, .stay-summary { margin: 8px 0 0; font-size: 0.8rem; }
 
-  .toggle-wrap { display: flex; justify-content: center; margin-top: 25px;  }
-  .toggle { display: inline-flex; border: 1px solid #333; border-radius: 6px; overflow: hidden; }
-  .toggle button { padding: 6px 12px; background: transparent; border: 0; border-radius: 0; font-size: 0.8rem; cursor: pointer; }
-  .toggle button + button { border-left: 1px solid #333; }
-  .toggle button[aria-pressed='true'] { background: #0f4a59; color: #fff; }
+  .charts-wrap { position: relative; }
 
-  .legend {
-    list-style: none;
-    margin: 2px 0 0;
-    padding: 0;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 6px 16px;
-    font-size: 0.75rem;
+  .nav-btn {
+    display: none;
+    position: absolute; top: 50%; transform: translateY(-50%); z-index: 5;
+    padding: 0; width: 30px; height: 30px; border-radius: 50%;
+    align-items: center; justify-content: center;
+    background: var(--panel); color: #ffffff;
+    border: 0; box-shadow: none;
+    cursor: pointer;
   }
-  .legend li { display: flex; align-items: center; gap: 6px; }
-  .swatch { width: 12px; height: 12px; border: 1px solid #333; flex: none; }
+  .nav-btn.prev { left: 4px; opacity: 0.85; }
+  .nav-btn.next { right: 4px; opacity: 0.85; }
+  .nav-btn svg { width: 20px; height: 20px; }
+  .nav-btn:disabled { opacity: 0; cursor: default; }
 
+  .carousel-nav { display: none; flex-direction: column; align-items: center; gap: 6px; }
+  .dots { display: inline-flex; gap: 8px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: #b8c9cd; }
+  .dot.on { background: #0f4a59; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .disclaimer { margin: 12px 0 0; font-size: 0.75rem; line-height: 1.4; color: #333; }
+
+  @container (max-width: 1000px) {
+    .charts { grid-template-columns: minmax(0, 1fr); row-gap: clamp(12px, 2cqi, 20px); }
+    .charts > .card { display: block; grid-row: auto; }
+  }
+
+  @container (max-width: 720px) {
+    .grid { grid-template-columns: minmax(0, 1fr); }
+    .panel { position: static; padding: 16px; gap: 18px; }
+    .card { padding: 12px; }
+
+    .charts {
+      display: flex;
+      gap: 0;                              /* no gap, so scroll positions are exact */
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      overscroll-behavior-x: contain;
+      scrollbar-width: none;
+    }
+    .charts::-webkit-scrollbar { display: none; }
+    .charts > .card { flex: 0 0 100%; min-width: 0; box-sizing: border-box; scroll-snap-align: start; }
+
+    .nav-btn { display: inline-flex; }
+    .carousel-nav { display: flex; }
+  }
   `;
 }

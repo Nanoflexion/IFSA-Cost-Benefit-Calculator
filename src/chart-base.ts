@@ -1,4 +1,4 @@
-import { LitElement, html, css, unsafeCSS } from 'lit';
+import { LitElement, html, css, unsafeCSS, type CSSResultGroup } from 'lit';
 import { property, query } from 'lit/decorators.js';
 import { FONT_STACK } from './config';
 
@@ -10,7 +10,7 @@ export abstract class ChartBase extends LitElement {
   protected width = 0;
   private ro?: ResizeObserver;
 
-  static styles = css`
+  static styles: CSSResultGroup = css`
     :host {
       display: block;
       font-family: ${unsafeCSS(FONT_STACK)};
@@ -38,6 +38,8 @@ export abstract class ChartBase extends LitElement {
       stroke-width: 3px;
       stroke-linejoin: round;
     }
+
+    svg g.legend text { paint-order: stroke; stroke: #e5f3f7; stroke-width: 3px; stroke-linejoin: round; }
   `;
 
   protected abstract draw(): void;

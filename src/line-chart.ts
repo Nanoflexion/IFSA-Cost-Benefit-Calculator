@@ -1,16 +1,16 @@
-// cost-line-chart.ts
+// line-chart.ts
 // A custom element, <cost-line-chart>, that draws the chart with D3.
 
 import { html, css, type CSSResultGroup } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
-import { select, pointer } from 'd3-selection';   // select elements, read pointer position
-import { scaleLinear } from 'd3-scale';           // maps data values to pixel positions
-import { line, curveLinear } from 'd3-shape';     // turns a list of points into an SVG path
-import { axisBottom, axisLeft } from 'd3-axis';   // draws the x and y axes
-import 'd3-transition';                           // enables .transition() animations
-import { ChartBase } from './chart-base';         // shared setup: resizing, tooltip, base CSS
-import { COLORS, SETTINGS } from './config';      // colours and sizes live in config.ts
-import { money, moneyCompact } from './formulas'; // $ formatting helpers
+import { select, pointer } from 'd3-selection';  
+import { scaleLinear } from 'd3-scale';
+import { line, curveLinear } from 'd3-shape';
+import { axisBottom, axisLeft } from 'd3-axis'; 
+import 'd3-transition'; 
+import { ChartBase } from './chart-base';
+import { COLORS, SETTINGS } from './config';  
+import { money, moneyCompact } from './formulas';
 
 // One point on the standard-cost curve: cost on a given day in hospital.
 export interface Point { day: number; value: number }
@@ -18,7 +18,7 @@ export interface Point { day: number; value: number }
 // A highlighted point: the discharge day and the cost at that day.
 export interface Mark { day: number; cost: number }
 
-// Colour used for the vertical discharge lines and the callout box outlines.
+// Color used for the vertical discharge lines and the callout box outlines.
 const LINE = '#0f4a59';
 
 // Splits a sentence into lines of at most `maxChars` characters.
@@ -124,7 +124,6 @@ export class CostLineChart extends ChartBase {
 
     // 4. Axes and axis titles
     // .data([0]).join('g') means "create this group once, reuse it on later
-    // redraws". Removing D3's default font attributes lets our CSS font apply.
     svg.selectAll<SVGGElement, number>('g.x-axis').data([0]).join('g')
       .attr('class', 'x-axis')
       .attr('transform', `translate(0,${h - m.bottom})`)

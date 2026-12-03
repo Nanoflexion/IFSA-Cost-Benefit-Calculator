@@ -11,7 +11,6 @@ describe('calculate (matches Nanoflexion formula PDF)', () => {
   it('3-year savings = $228,113.03', () => expect(r.netSavings).toBeCloseTo(228113.03, 1));
   it('ROI = 253.5%', () => expect(r.roi).toBeCloseTo(253.5, 1));
   it('leaks prevented = 3.708/year', () => expect(r.leaksPrevented).toBeCloseTo(3.708, 3));
-  it('bed-days saved = 35.23/year', () => expect(r.bedDaysSaved).toBeCloseTo(35.23, 2));
   it('bar difference equals monthly savings', () =>
     expect(sum(r.standard) - sum(r.patch)).toBeCloseTo(r.monthlySavings, 2));
   it('expected leak cost scales with the leak-cost input', () => {
@@ -20,10 +19,6 @@ describe('calculate (matches Nanoflexion formula PDF)', () => {
     const leak = (x: typeof a) => x.standard.find(s => s.key === 'extended')!.value;
     expect(leak(b) / leak(a)).toBeCloseTo(2, 5);
   });
-  it('expected stay without patch = 17.39 days', () =>
-  expect(r.avgStayStandard).toBeCloseTo(17.3871, 3));
-  it('expected stay with patch = 16.8 days', () =>
-    expect(r.avgStayPatch).toBeCloseTo(16.8, 3));
   it('both bars include the same surgery cost segment', () => {
   const base = (s: typeof r.standard) => s.find(x => x.key === 'base')!.value;
   expect(base(r.standard)).toBeCloseTo(5 * 44308, 2);

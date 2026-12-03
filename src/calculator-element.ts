@@ -165,7 +165,6 @@ export class NanoflexionCalculator extends LitElement {
                       .leak=${r.leak}
                       .dischargeLabels=${{
                         noLeak: COPY.dischargeNoLeak, leak: COPY.dischargeLeak,
-                        noLeakShort: COPY.calloutNoLeak, leakShort: COPY.calloutLeak,
                       }}
                     </cost-line-chart>
                   </div>

@@ -16,7 +16,7 @@ export const SETTINGS = {
   years: 3,           // the "X" in "X-year savings"
   liveUpdate: true,   // false = results only change when Calculate is clicked
   lineChartHeight: 300,  
-  barChartHeight: 260,
+  barChartHeight: 310,
   showYTicks: true,
   minDay: 12,    // first day shown on the x-axis
   maxDay: 28,    // last day shown
@@ -77,8 +77,6 @@ export const COPY = {
   '*These estimates assume the patch prevents 100% of leaks, one patch is used per surgery, and the patch is quoted at $500. These are hypothetical planning assumptions, not verified clinical results or a finalized Nanoflexion price quote.',
   dischargeNoLeak: 'Average discharge date without leak',
   dischargeLeak: 'Average discharge date with leak',
-  calloutNoLeak: 'Without leak',
-  calloutLeak: 'With leak',
 };
 
 export const COLORS = {

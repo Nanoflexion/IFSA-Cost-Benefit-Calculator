@@ -1,4 +1,4 @@
-import { LitElement, html, css, unsafeCSS, nothing } from 'lit';
+import { LitElement, html, css, nothing } from 'lit';
 import { customElement, state, query } from 'lit/decorators.js';
 import { COPY, INPUTS, SETTINGS, fill, type InputDef } from './config';
 import { calculate, defaultValues, money, type Values, type Segment } from './formulas';

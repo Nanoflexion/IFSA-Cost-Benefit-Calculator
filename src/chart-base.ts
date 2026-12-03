@@ -1,4 +1,4 @@
-import { LitElement, html, css, unsafeCSS, type CSSResultGroup } from 'lit';
+import { LitElement, html, css, type CSSResultGroup } from 'lit';
 import { property, query } from 'lit/decorators.js';
 
 export abstract class ChartBase extends LitElement {

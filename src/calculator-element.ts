@@ -2,8 +2,8 @@ import { LitElement, html, css, nothing } from 'lit';
 import { customElement, state, query } from 'lit/decorators.js';
 import { COPY, INPUTS, SETTINGS, fill, type InputDef } from './config';
 import { calculate, defaultValues, money, type Values, type Segment } from './formulas';
-import './stacked-bar-chart';
-import './cost-line-chart';
+import './bar-chart';
+import './line-chart';
 
 @customElement('nanoflexion-calculator')
 export class NanoflexionCalculator extends LitElement {

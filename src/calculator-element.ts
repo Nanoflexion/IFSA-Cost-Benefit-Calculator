@@ -257,7 +257,7 @@ export class NanoflexionCalculator extends LitElement {
       --panel: #0f4a59;     /* dark teal: panel, result card, arrows */
       --text: #000000;
       --accent: #64ea81;    /* green: slider thumbs */
-      font-family: "Poppins", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      font-family: "Poppins";
       color: var(--text);
       container-type: inline-size;   /* lets @container rules react to THIS element's width */
       max-width: 100%;

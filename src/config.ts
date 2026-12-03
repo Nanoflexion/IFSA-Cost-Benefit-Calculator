@@ -1,5 +1,3 @@
-export const FONT_STACK = "'Segoe UI'";
-
 export interface InputDef {
   id: string;
   label: string;

@@ -1,6 +1,6 @@
 import { LitElement, html, css, unsafeCSS, nothing } from 'lit';
 import { customElement, state, query } from 'lit/decorators.js';
-import { COPY, FONT_STACK, INPUTS, SETTINGS, fill, type InputDef } from './config';
+import { COPY, INPUTS, SETTINGS, fill, type InputDef } from './config';
 import { calculate, defaultValues, money, type Values, type Segment } from './formulas';
 import './stacked-bar-chart';
 import './cost-line-chart';
@@ -200,7 +200,7 @@ export class NanoflexionCalculator extends LitElement {
       --panel: #0f4a59;
       --text: #000000;
       --accent: #64ea81;
-      font-family: ${unsafeCSS(FONT_STACK)};
+      font-family: "Poppins";
       color: var(--text);
       container-type: inline-size;
       max-width: 100%;

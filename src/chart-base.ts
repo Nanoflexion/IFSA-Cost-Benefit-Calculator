@@ -1,6 +1,5 @@
 import { LitElement, html, css, unsafeCSS, type CSSResultGroup } from 'lit';
 import { property, query } from 'lit/decorators.js';
-import { FONT_STACK } from './config';
 
 export abstract class ChartBase extends LitElement {
   @property() label = '';
@@ -13,7 +12,7 @@ export abstract class ChartBase extends LitElement {
   static styles: CSSResultGroup = css`
     :host {
       display: block;
-      font-family: ${unsafeCSS(FONT_STACK)};
+      font-family: "Poppins";
     }
     .wrap { position: relative; }
     svg { display: block; width: 100%; height: auto; }

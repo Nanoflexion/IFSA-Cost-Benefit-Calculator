@@ -1,4 +1,4 @@
-export const FONT_STACK = "Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
+export const FONT_STACK = "'Segoe UI'";
 
 export interface InputDef {
   id: string;

@@ -100,7 +100,7 @@ const totals = this.groups.map(g => ({
       .join(enter => enter.append('rect').attr('y', y(0)).attr('height', 0))
       .attr('x', d => x(d.group.label)!)
       .attr('width', x.bandwidth())
-      .attr('fill', d => d.seg.color)
+      .attr('fill', d => d.seg.color ?? '#999')
       .on('pointermove', (e: PointerEvent, d) =>
         this.showTip(e, `${d.seg.label}\n${d.seg.detail ?? money(d.seg.value)}`))
       .on('pointerleave', () => this.hideTip())

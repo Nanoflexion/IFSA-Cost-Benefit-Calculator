@@ -31,7 +31,7 @@ export class NanoflexionCalculator extends LitElement {
     const n = Number.isFinite(raw) ? raw : def.default;
     const value = Math.min(def.max, Math.max(def.min, n));
     this.draft = { ...this.draft, [def.id]: value };
-    if (SETTINGS.liveUpdate) this.applied = this.draft;
+    this.applied = this.draft;
     return value;
   }
 

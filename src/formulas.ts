@@ -6,7 +6,7 @@ export interface Segment {
   key: string;
   label: string;
   value: number;
-  color: string;
+  color?: string;
   detail?: string;   // shown in the tooltip
 }
 
@@ -61,21 +61,21 @@ export function calculate(v: Values): Results {
 
   // Bar segments
   const base: Segment = {
-    key: 'base', label: 'Surgery cost without a leak', value: baseMonth, color: COLORS.base,
+    key: 'base', label: 'Surgery cost without a leak', value: baseMonth,
     detail: `${m} surgeries × ${money(C.baseSurgeryCost)} = ${money(baseMonth)}`,
   };
 
   const standard: Segment[] = [
   base,
-  { key: 'extended', label: 'Expected leak cost', value: leakCostMonth, color: COLORS.extended,
+  { key: 'extended', label: 'Expected leak cost', value: leakCostMonth, color: COLORS.leakage_existingTreatment,
     detail: `${m} surgeries × ${v.leakRate}% leak rate × ${money(CL)} per leak = ${money(leakCostMonth)}` },
 ];
 
 const patch: Segment[] = [
   base,
-  { key: 'device', label: 'Nanoflexion patch cost', value: patchCostMonth, color: COLORS.device,
+  { key: 'device', label: 'Nanoflexion patch cost', value: patchCostMonth, color: COLORS.leakage_withPatch,
     detail: `${m} patches × ${money(P)} = ${money(m * q * P)}` },
-  { key: 'other', label: 'Remaining leak cost', value: residualLeakMonth, color: COLORS.otherPatch,
+  { key: 'other', label: 'Remaining leak cost', value: residualLeakMonth,
     detail: `${m} × ${v.leakRate}% × (1 − ${e * 100}% prevented) × ${money(CL)} = ${money(residualLeakMonth)}` },
 ].filter(s => s.value > 0);
 

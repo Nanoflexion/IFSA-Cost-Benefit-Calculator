@@ -53,11 +53,14 @@ export class StackedBarChart extends ChartBase {
     const y = scaleLinear().domain([0, yMax]).nice().range([h - m.bottom, m.top]); // y-axis scale: maps data values to pixel positions
 
     // Axes
-    svg.selectAll<SVGGElement, number>('g.x-axis').data([0]).join('g') // create a group for the x-axis, or reuse it if it already exists
+    const xAxis = svg.selectAll<SVGGElement, number>('g.x-axis').data([0]).join('g') // create a group for the x-axis, or reuse it if it already exists
       .attr('class', 'x-axis')
       .attr('transform', `translate(0,${h - m.bottom})`)
       .call(axisBottom(x).tickSize(0))
-      .selectAll('text').call(wrapLabels, Math.max(10, Math.floor(x.step() / 7)));
+      .attr('font-family', null)
+      .attr('font-size', null);
+
+    xAxis.selectAll('text').call(wrapLabels, Math.max(10, Math.floor(x.step() / 7)));
 
     svg.selectAll<SVGGElement, number>('g.y-axis').data([0]).join('g') // create a group for the y-axis, or reuse it if it already exists
       .attr('class', 'y-axis')

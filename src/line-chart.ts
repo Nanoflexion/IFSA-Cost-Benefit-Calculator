@@ -128,7 +128,7 @@ export class CostLineChart extends ChartBase {
       .attr('class', 'x-axis')
       .attr('transform', `translate(0,${h - m.bottom})`)
       .call(axisBottom(x).ticks(Math.min(maxDay - minDay, 11)).tickFormat(d => String(d)))
-      .attr('font-family', null).attr('font-size', null);
+      .attr('font-family', 'Poppins').attr('font-size', null);
 
     svg.selectAll<SVGGElement, number>('g.y-axis').data([0]).join('g')
       .attr('class', 'y-axis')
@@ -136,7 +136,7 @@ export class CostLineChart extends ChartBase {
       .call(axisLeft(y).ticks(5)
         .tickSize(this.showTicks ? 6 : 0)
         .tickFormat(this.showTicks ? (d) => moneyCompact(Number(d)) : () => ''))
-      .attr('font-family', null).attr('font-size', null);
+      .attr('font-family', 'Poppins').attr('font-size', null);
 
     svg.selectAll<SVGTextElement, number>('text.x-title').data([0]).join('text')
       .attr('class', 'x-title').attr('x', (m.left + w - m.right) / 2).attr('y', h - 8)

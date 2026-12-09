@@ -125,7 +125,7 @@ The first time, it asks whether you trust the connection. Type `yes`. You should
 
 ### Step 7: Download the Project
 
-In the terminal, go to the folder where you keep your projects (for example `cd Documents`), then type:
+In the terminal, go to the folder where you keep your projects (for example `cd Documents`), then type this:
 
 ```bash
 git clone git@github.com:Nanoflexion/IFSA-Cost-Benefit-Calculator.git
